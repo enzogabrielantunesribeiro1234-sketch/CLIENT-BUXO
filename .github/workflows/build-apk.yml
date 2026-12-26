@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Baixar repositório
+      - name: Baixar repositorio
         uses: actions/checkout@v4
 
       - name: Configurar Java
@@ -22,22 +22,27 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Instalar Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Instalar componentes SDK
+        run: |
+          yes | sdkmanager --licenses
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+
       - name: Configurar Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-
-      - name: Instalar Android SDK
-        uses: android-actions/setup-android@v3
 
       - name: Extrair projeto
         run: |
           mkdir -p projeto
           unzip -o client-buxo-completo-android.zip -d projeto
 
-      - name: Localizar projeto
+      - name: Localizar arquivos
         run: |
-          find projeto -name build.gradle -o -name settings.gradle
+          find projeto -name settings.gradle -o -name build.gradle
 
       - name: Compilar APK
         run: |
