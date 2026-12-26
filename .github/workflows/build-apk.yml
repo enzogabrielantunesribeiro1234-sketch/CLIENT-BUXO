@@ -19,17 +19,21 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - uses: android-actions/setup-android@v3
-
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+
+      - name: Instalar Android SDK
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y android-sdk
 
       - name: Extrair projeto
         run: unzip -o client-buxo-completo-android.zip -d projeto
 
       - name: Compilar APK
         run: |
+          find projeto -name gradlew -o -name build.gradle
           cd projeto/client-buxo-completo
           gradle assembleDebug
 
