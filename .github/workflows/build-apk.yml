@@ -24,15 +24,14 @@ jobs:
 
       - name: Instalar Android SDK
         uses: android-actions/setup-android@v3
-
-      - name: Aceitar licencas Android
-        run: yes | sdkmanager --licenses || true
+        with:
+          accept-android-sdk-licenses: true
+          log-accepted-android-sdk-licenses: false
+          packages: ''
 
       - name: Instalar componentes SDK
         run: |
-          sdkmanager "platform-tools"
-          sdkmanager "platforms;android-35"
-          sdkmanager "build-tools;35.0.0"
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Configurar Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -47,13 +46,12 @@ jobs:
       - name: Localizar projeto
         id: projeto
         run: |
-          ROOT=$(find projeto -name settings.gradle -o -name settings.gradle.kts | head -n 1 | xargs dirname)
+          ROOT=$(find projeto -type f \( -name settings.gradle -o -name settings.gradle.kts \) -print -quit)
           if [ -z "$ROOT" ]; then
             echo "ERRO: settings.gradle nao encontrado"
             exit 1
           fi
-          echo "root=$ROOT" >> "$GITHUB_OUTPUT"
-          echo "Projeto encontrado em: $ROOT"
+          echo "root=$(dirname "$ROOT")" >> "$GITHUB_OUTPUT"
 
       - name: Compilar APK
         run: gradle -p "${{ steps.projeto.outputs.root }}" assembleDebug
